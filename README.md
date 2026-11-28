@@ -13,7 +13,7 @@ strict false-negative control.
 > Hugging Face Hub:
 > [`Rebine/Etsu-Embedding-0.8B-Memory`](https://huggingface.co/Rebine/Etsu-Embedding-0.8B-Memory).
 
-[中文说明](#中文说明)
+English | [简体中文](README.zh-CN.md)
 
 ---
 
@@ -126,42 +126,3 @@ short keyword strings, LoCoMo queries are full natural-language questions.
 
 Apache-2.0 for the code. Model weights and the base model are governed by their own
 licenses.
-
----
-
-## 中文说明
-
-这是一个面向 **Qwen3.5-0.8B** 的 embedding 精调脚本，输出 1024 维、支持 MRL 截断，
-用于 agent 记忆检索（短关键词 query + 长且嘈杂的对话切片文档）。
-
-仓库只包含训练脚本，**不含**私有语料、权重与评测脚本。训练好的模型单独发布在 HF Hub。
-
-核心设计：
-
-* **多正例 InfoNCE**：一条 query 的多个正例全部留在分子里，而不是强制单选。
-* **gradient cache**：普通梯度累积只是把 micro-batch 平均，softmax 分母始终看不到有效
-  batch（实测梯度方向差 68%）。两段式 gradient cache 能拿到真正的 batch=64（cos 0.9993），
-  代价约 1.6× 墙钟。
-* **假负例控制**：所有正例的副本类、兄弟边和 `neg_mask` 都从分母里排除；采样器还避免同批
-  出现同副本类的样本。
-* **双形态文档**：`--doc-form raw|clean|dual`，dual 下正负例都展开成 raw/clean 两份，同一
-  chunk 的两种形态互不为负例。
-* **正例轮转**：每条 query 每步带 K=2 条正例，按 epoch 轮转，3 个 epoch 覆盖约 94%。
-* **MRL**：在 128/256/512/768/1024 各算一次 loss 后平均。
-
-快速开始：
-
-```bash
-pip install -r requirements.txt
-python examples/make_toy_data.py
-python train_finetune.py --selfcheck          # 纯 CPU，不加载模型
-python train_finetune.py --model Qwen/Qwen3.5-0.8B-Base --out-dir runs/v1
-```
-
-数据格式见 [docs/DATA_FORMAT.md](docs/DATA_FORMAT.md)。`classes/` 两个近重复文件是可选的，
-但缺了会产生假负例，只建议在玩具数据上用。
-
-部署时注意：query 前缀必须与训练一致；右 padding；last-token pooling；`max_length` 要覆盖
-真实最长文档，否则池化取到的不是结尾。
-
-许可证：代码 Apache-2.0；模型权重以各自许可证为准。
