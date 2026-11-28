@@ -10,7 +10,8 @@ strict false-negative control.
 
 > This repository contains the **trainer only**. The private corpus, checkpoints and the
 > evaluation harness are not part of it. A trained model is published separately on the
-> Hugging Face Hub.
+> Hugging Face Hub:
+> [`Rebine/Etsu-Embedding-0.8B-Memory`](https://huggingface.co/Rebine/Etsu-Embedding-0.8B-Memory).
 
 [中文说明](#中文说明)
 
