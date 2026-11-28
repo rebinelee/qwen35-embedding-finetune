@@ -1,0 +1,8 @@
+# Self-check (CPU, no model) only needs numpy:
+#   pip install numpy && python examples/make_toy_data.py && python train_finetune.py --selfcheck
+numpy>=1.24
+
+# Training. transformers >= 5.15 is required for the Qwen3.5 text backbone
+# (the config type is `qwen3_5_text`).
+torch>=2.4
+transformers>=5.15.0
